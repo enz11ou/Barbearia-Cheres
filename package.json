@@ -5,10 +5,12 @@
   "scripts": {
     "test": "npm run test:schedule && npm run test:rules",
     "test:schedule": "node --test tests/schedule.test.mjs tests/attendance.test.mjs tests/reports.test.mjs tests/services.test.mjs tests/plans.test.mjs",
-    "test:rules": "firebase emulators:exec --only database --project barbearia-cheres-test \"node --test tests/rules.test.mjs\""
+    "test:rules": "firebase emulators:exec --only database --project barbearia-cheres-test \"node --test tests/rules.test.mjs\"",
+    "build:css": "tailwindcss -c tailwind.config.cjs -i src/site.css -o barbearia-cheres-main/style.css --minify"
   },
   "devDependencies": {
     "@firebase/rules-unit-testing": "^6.0.0",
-    "firebase": "^13.0.0"
+    "firebase": "^13.0.0",
+    "tailwindcss": "^3.4.17"
   }
 }
