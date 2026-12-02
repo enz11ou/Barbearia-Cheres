@@ -183,8 +183,8 @@
         }
         timers.push(setTimeout(fly, 1050));
         timers.push(setTimeout(finish, 1750));
+        // Só "click": se pulasse no touchstart, o clique seguinte cairia no botão embaixo do dedo.
         intro.addEventListener('click', finish);
-        intro.addEventListener('touchstart', finish, { passive: true });
         document.addEventListener('keydown', finish, { once: true });
     }
 
@@ -192,6 +192,7 @@
     function init() {
         var years = new Date().getFullYear() - 2018;
         Array.prototype.forEach.call(document.querySelectorAll('[data-count-years]'), function (el) { el.textContent = years; el.dataset.count = years; });
+        Array.prototype.forEach.call(document.querySelectorAll('.js-years-text'), function (el) { el.textContent = years + ' anos'; });
         var y = document.getElementById('year');
         if (y) y.textContent = new Date().getFullYear();
 

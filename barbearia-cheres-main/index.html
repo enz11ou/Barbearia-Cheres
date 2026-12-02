@@ -39,11 +39,9 @@
         })(document.documentElement);
     </script>
 
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Inter:wght@400;500;600;700&display=swap">
+    <link rel="preload" href="fonts/bebas-neue-latin.woff2" as="font" type="font/woff2" crossorigin>
     <link rel="stylesheet" href="style.css">
-    <link rel="preload" as="image" href="img/hero-1-640.webp" imagesrcset="img/hero-1-640.webp 640w, img/hero-1-960.webp 960w" imagesizes="100vw" fetchpriority="high">
+    <link rel="preload" as="image" href="img/hero-1-640.webp" imagesrcset="img/hero-1-640.webp 640w, img/hero-1-720.webp 720w, img/hero-1-960.webp 960w" imagesizes="100vw" fetchpriority="high">
 
     <!-- Dados para o Google (o horário e a faixa de preço são atualizados pelo app.js a partir do banco) -->
     <script type="application/ld+json" id="ldBusiness">
@@ -111,7 +109,7 @@
         <div class="intro-half top"></div>
         <div class="intro-half bot"></div>
         <div class="intro-logo" id="introLogo">
-            <img src="img/logo-dourado.webp" alt="" width="228" height="326">
+            <img src="img/logo-dourado.webp" alt="" width="210" height="300">
             <span class="intro-cover"></span>
             <span class="intro-shine"></span>
         </div>
@@ -120,13 +118,15 @@
     <!-- TOPO -->
     <header id="siteHeader" class="site-header">
         <div class="mx-auto max-w-6xl h-full px-4 sm:px-6 flex items-center justify-between gap-3">
-            <a href="#inicio" onclick="showHero(); return false;" class="flex items-center gap-3 shrink-0" aria-label="Barbearia Cheres, voltar ao início">
-                <img id="headerLogo" src="img/logo-dourado-sm.webp" alt="" width="91" height="130" class="h-12 w-auto">
+            <div class="flex items-center gap-3 shrink-0">
+                <a href="#inicio" onclick="showHero(); return false;" class="shrink-0">
+                    <img id="headerLogo" src="img/logo-dourado-sm.webp" alt="Barbearia Cheres, voltar ao início" width="68" height="97" class="h-12 w-auto">
+                </a>
                 <span id="todayHours" class="leading-none border-l border-white/15 pl-3 invisible" aria-live="polite">
                     <span class="block text-[10px] tracking-[.22em] text-muted font-semibold uppercase">Hoje</span>
                     <span id="todayHoursText" class="block font-display text-xl tracking-wide mt-1"></span>
                 </span>
-            </a>
+            </div>
             <nav class="hidden lg:flex items-center gap-7" aria-label="Seções">
                 <a href="#servicos" class="nav-link" onclick="return goTo('servicos')">Serviços</a>
                 <a href="#planos" class="nav-link" onclick="return goTo('planos')">Planos</a>
@@ -150,9 +150,9 @@
         <!-- HERO -->
         <section id="inicio" class="hero flex items-end md:items-center">
             <div class="hero-media" id="heroMedia" aria-hidden="true">
-                <img class="on" src="img/hero-1-640.webp" srcset="img/hero-1-640.webp 640w, img/hero-1-960.webp 960w" sizes="100vw" alt="" width="640" height="853" fetchpriority="high">
-                <img data-src="img/hero-2-640.webp" data-srcset="img/hero-2-640.webp 640w, img/hero-2-960.webp 960w" sizes="100vw" alt="" width="640" height="853">
-                <img data-src="img/hero-3-640.webp" data-srcset="img/hero-3-640.webp 640w, img/hero-3-960.webp 960w" sizes="100vw" alt="" width="640" height="853">
+                <img class="on" src="img/hero-1-640.webp" srcset="img/hero-1-640.webp 640w, img/hero-1-720.webp 720w, img/hero-1-960.webp 960w" sizes="100vw" alt="" width="640" height="853" fetchpriority="high">
+                <img data-src="img/hero-2-640.webp" data-srcset="img/hero-2-640.webp 640w, img/hero-2-720.webp 720w, img/hero-2-960.webp 960w" sizes="100vw" alt="" width="640" height="853">
+                <img data-src="img/hero-3-640.webp" data-srcset="img/hero-3-640.webp 640w, img/hero-3-720.webp 720w, img/hero-3-960.webp 960w" sizes="100vw" alt="" width="640" height="853">
             </div>
             <div class="hero-shade"></div>
             <div class="hero-glow" id="heroGlow"></div>
@@ -198,7 +198,7 @@
                 <span class="title-line"></span>
                 <div class="mt-12 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
                     <div class="card p-6" data-reveal style="--d:0">
-                        <p class="price text-6xl gold-fill"><span data-count-years>8</span> anos</p>
+                        <p class="price text-6xl gold-fill"><span aria-hidden="true"><span data-count-years>8</span> anos</span><span class="sr-only js-years-text">8 anos</span></p>
                         <h3 class="text-2xl mt-3">De casa</h3>
                         <p class="text-muted mt-2 leading-relaxed">A Cheres abriu as portas em 2018 e segue no mesmo pique.</p>
                     </div>
@@ -582,7 +582,7 @@
     <footer class="border-t border-amber-500/20 bg-[#070707]">
         <div class="mx-auto max-w-6xl px-4 sm:px-6 py-14 grid gap-10 md:grid-cols-4">
             <div>
-                <img src="img/logo-dourado-sm.webp" alt="Barbearia Cheres" width="91" height="130" class="h-24 w-auto" loading="lazy">
+                <img src="img/logo-dourado.webp" alt="Barbearia Cheres" width="210" height="300" class="h-24 w-auto" loading="lazy">
                 <p class="mt-4 text-sm text-muted">Corte na régua. Resenha garantida.<br>Desde 2018.</p>
             </div>
             <div>
@@ -620,7 +620,7 @@
     </div>
     <!-- WhatsApp flutuante só no computador -->
     <a href="https://wa.me/5521967004239?text=Ol%C3%A1%2C%20tudo%20bem%3F%20Gostaria%20de%20agendar%20um%20corte%20na%20Barbearia%20Cheres." target="_blank" rel="noopener"
-       class="hidden md:flex fixed bottom-6 right-6 z-40 w-14 h-14 rounded-full items-center justify-center text-3xl text-white bg-[#1f9d55] hover:bg-[#22b05f] shadow-2xl transition" aria-label="Falar no WhatsApp">
+       class="hidden md:flex fixed bottom-6 right-6 z-40 w-14 h-14 rounded-full items-center justify-center text-3xl text-white bg-[#15803d] hover:bg-[#166534] shadow-2xl transition" aria-label="Falar no WhatsApp">
         <svg class="ic" aria-hidden="true"><use href="#i-whatsapp"/></svg>
     </a>
 

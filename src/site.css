@@ -1,4 +1,8 @@
 /* Site público da Barbearia Cheres. Fonte do barbearia-cheres-main/style.css (npm run build:css). */
+/* Fontes hospedadas no próprio site (subconjunto latino do Google Fonts, licença OFL). */
+@font-face { font-family: "Bebas Neue"; font-style: normal; font-weight: 400; font-display: swap; src: url("fonts/bebas-neue-latin.woff2") format("woff2"); }
+@font-face { font-family: "Inter"; font-style: normal; font-weight: 400 700; font-display: swap; src: url("fonts/inter-latin.woff2") format("woff2"); }
+
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
@@ -28,8 +32,9 @@
 
 /* ============ TEXTURA E DETALHES ============ */
 .grain::before {
-    content: ""; position: fixed; inset: -50%; z-index: 60; pointer-events: none; opacity: .07;
-    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+    /* imagem pequena repetida numa camada própria: desenhada uma vez, não pesa na rolagem */
+    content: ""; position: fixed; inset: 0; z-index: 60; pointer-events: none; opacity: .055;
+    background: url("img/granulado.jpg") repeat; background-size: 128px; will-change: transform;
 }
 .razor { height: 1px; border: 0; background: linear-gradient(90deg, transparent, var(--gold) 20%, var(--gold-hi) 50%, var(--gold) 80%, transparent); opacity: .55; }
 .text-gold { color: var(--gold); }
@@ -56,8 +61,8 @@
 .btn-gold { background: var(--gold-grad); color: #0a0a0a; box-shadow: 0 10px 30px -12px rgba(245, 158, 11, .6); }
 .btn-ghost { border: 1px solid rgba(242, 239, 232, .28); color: var(--bone); background: rgba(10, 10, 10, .35); }
 .btn-ghost:hover { border-color: var(--gold); color: var(--gold-hi); }
-.btn-wa { background: #1f9d55; color: #fff; }
-.btn-wa:hover { background: #22b05f; }
+.btn-wa { background: #15803d; color: #fff; }   /* verde escuro: contraste 5:1 com o branco */
+.btn-wa:hover { background: #166534; }
 .btn-sm { font-size: 1.1rem; padding: .7rem 1.1rem; border-radius: 12px; }
 /* Brilho dourado que atravessa o botão ao tocar ou passar o mouse */
 .btn-gold::after {
@@ -122,7 +127,7 @@
 /* Faixas que rolam sozinhas (reels) e pausam ao tocar */
 .auto-scroll { overflow: hidden; -webkit-mask-image: linear-gradient(90deg, transparent, #000 6%, #000 94%, transparent); mask-image: linear-gradient(90deg, transparent, #000 6%, #000 94%, transparent); }
 .auto-scroll-track { display: flex; gap: 1rem; width: max-content; animation: marquee 40s linear infinite; }
-.auto-scroll:hover .auto-scroll-track, .auto-scroll.paused .auto-scroll-track { animation-play-state: paused; }
+.auto-scroll:hover .auto-scroll-track, .auto-scroll:focus-within .auto-scroll-track, .auto-scroll.paused .auto-scroll-track { animation-play-state: paused; }
 
 /* Perguntas frequentes */
 .faq details { border-bottom: 1px solid rgba(242, 239, 232, .1); }
@@ -167,6 +172,8 @@ body.on-booking .mobile-bar { transform: translateY(110%); }
 .intro #intro { display: block; position: fixed; inset: 0; z-index: 100; cursor: pointer;
     animation: introFailsafe 0s linear 2.6s forwards; }   /* se o JS falhar, some sozinha */
 @keyframes introFailsafe { to { visibility: hidden; pointer-events: none; } }
+/* Topo e barra do celular ficam acima da abertura: o Agendar nunca fica escondido */
+.intro .site-header, .intro .mobile-bar { z-index: 101; }
 .intro-half { position: absolute; left: 0; right: 0; height: 50.5%; background: #0a0a0a; transition: transform .7s cubic-bezier(.7, 0, .2, 1); }
 .intro-half.top { top: 0; } .intro-half.bot { bottom: 0; }
 .intro-logo { position: absolute; overflow: hidden; left: 50%; top: 50%; width: 150px; height: 214px; margin: -107px 0 0 -75px; transform-origin: center;
@@ -192,10 +199,12 @@ body.on-booking .mobile-bar { transform: translateY(110%); }
 .js .hero-sub { opacity: 0; transform: translateY(14px); transition: opacity .8s var(--ease-out) .55s, transform .8s var(--ease-out) .55s; }
 .js .hero-ready .hero-sub { opacity: 1; transform: none; }
 /* Brilho dourado que passa pela palavra de vez em quando */
-.shine { background: linear-gradient(100deg, var(--gold) 0%, var(--gold) 40%, #fff3cf 50%, var(--gold) 60%, var(--gold) 100%); background-size: 300% 100%; background-position: 100% 0;
-    -webkit-background-clip: text; background-clip: text; color: transparent; animation: shine 7s ease-in-out infinite 2.5s;
-    padding-top: .2em; margin-top: -.2em; }   /* espaço para o acento (É) receber a cor */
-@keyframes shine { 0%, 80% { background-position: 100% 0; } 100% { background-position: 0 0; } }
+.shine { position: relative; display: inline-block; overflow: hidden; color: var(--gold); vertical-align: top; padding-top: .14em; margin-top: -.14em; }
+.shine::after { content: ""; position: absolute; top: 0; bottom: 0; left: 0; width: 45%; pointer-events: none;
+    background: linear-gradient(100deg, transparent, rgba(255, 255, 255, .95), transparent); mix-blend-mode: overlay;
+    transform: translateX(-160%) skewX(-12deg); animation: shine 7s ease-in-out infinite 2.5s; }
+/* só transform: a faixa de luz atravessa a palavra; o overlay clareia o dourado e quase não aparece no preto */
+@keyframes shine { 0%, 78% { transform: translateX(-160%) skewX(-12deg); } 100% { transform: translateX(320%) skewX(-12deg); } }
 
 @media (prefers-reduced-motion: reduce) {
     html { scroll-behavior: auto; }
@@ -203,5 +212,5 @@ body.on-booking .mobile-bar { transform: translateY(110%); }
     .marquee-track, .auto-scroll-track { animation: none !important; }
     .hero-media img.on { animation: none; transform: none; }
     .btn-pulse::before { display: none; }
-    .shine { animation: none; background-position: 100% 0; }
+    .shine::after { display: none; }
 }

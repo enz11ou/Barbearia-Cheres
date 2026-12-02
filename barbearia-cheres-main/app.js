@@ -71,10 +71,12 @@ loyaltySettingsRef.on('value', snap => { loyaltyCfg = snap.val(); renderLoyaltyE
 let servicesLoaded = false, plansLoaded = false;
 
 // Preço grande dos cartões: "R$ 40" (ou "R$ 42,50"), contando do zero quando aparece na tela.
+// O valor real fica sempre no texto para leitor de tela e Google; só a cópia visível é animada.
 function bigPrice(n, cls) {
+    if (!(n > 0)) return `<p class="price ${cls}">Consulte</p>`;
     const int = Number.isInteger(n);
     const text = int ? `R$ ${n}` : formatMoney(n);
-    return `<p class="price ${cls}" data-count="${n}" data-prefix="R$ " data-decimals="${int ? 0 : 2}">${text}</p>`;
+    return `<p class="price ${cls}"><span aria-hidden="true" data-count="${n}" data-prefix="R$ " data-decimals="${int ? 0 : 2}">${text}</span><span class="sr-only">${text}</span></p>`;
 }
 
 function skeletonCards(n) {
@@ -110,10 +112,13 @@ function renderServices() {
 
 // Quanto o plano vale a pena, comparando com o serviço avulso mais caro que ele cobre (calculado, nunca fixo).
 // Plano com limite de cortes: "Economize R$ X por mês". Plano ilimitado: a partir de qual visita compensa.
+// Devolve texto puro (quem insere no HTML escapa).
 function planValueText(p) {
+    if (!servicesLoaded) return '';
     const act = CheresServices.active(services);
     const covered = act.filter(s => p.services.includes(s.name));
-    const pool = covered.length ? covered : act.filter(s => s.name === 'Corte');
+    // Só compara com o Corte quando o plano não lista serviços; serviços listados mas desativados = sem comparação.
+    const pool = p.services.length ? covered : act.filter(s => s.name === 'Corte');
     if (!pool.length) return '';
     const base = pool.reduce((a, b) => (b.price > a.price ? b : a));
     if (!(base.price > 0)) return '';
@@ -124,7 +129,7 @@ function planValueText(p) {
     }
     const n = Math.floor(p.price / base.price) + 1;
     const corte = /^corte$/i.test(base.name);
-    return `Compensa a partir ${corte ? `do ${n}º corte` : `da ${n}ª visita`} no mês (${escapeHtml(base.name.toLowerCase())} avulso: ${formatMoney(base.price).replace(',00', '')})`;
+    return `Compensa a partir ${corte ? `do ${n}º corte` : `da ${n}ª visita`} no mês (${base.name.toLowerCase()} avulso: ${formatMoney(base.price).replace(',00', '')})`;
 }
 
 function planWhatsApp(name) {
@@ -144,7 +149,7 @@ function renderPlans() {
             ${p.featured ? '<div><span class="badge-gold">Mais popular</span></div>' : '<div class="hidden md:block h-[26px]"></div>'}
             <h3 class="text-4xl mt-3">${escapeHtml(p.name)}</h3>
             <div class="flex items-end gap-2 mt-4">${bigPrice(p.price, 'text-7xl gold-fill')}<span class="text-muted mb-2">/mês</span></div>
-            ${value ? `<p class="mt-3 text-sm font-semibold text-amber-300">${value}</p>` : ''}
+            ${value ? `<p class="mt-3 text-sm font-semibold text-amber-300">${escapeHtml(value)}</p>` : ''}
             ${p.perks.length ? `<ul class="mt-6 space-y-3 text-bone/90">${p.perks.map(x => `<li class="flex items-start gap-3"><svg class="ic text-gold mt-1" aria-hidden="true"><use href="#i-check"/></svg> ${escapeHtml(x)}</li>`).join('')}</ul>` : ''}
             <div class="mt-auto pt-8"><a href="${planWhatsApp(p.name)}" target="_blank" rel="noopener" class="btn ${p.featured ? 'btn-gold' : 'btn-ghost'} w-full">Quero este plano</a></div>
         </div>`;
@@ -160,7 +165,7 @@ db.ref('settings/services').on('value', snap => {
     renderPlans();   // a economia dos planos depende dos preços dos serviços
     renderProfile();
     updateBusinessData();
-}, () => { servicesLoaded = true; renderServices(); });
+}, () => { servicesLoaded = true; renderServices(); renderPlans(); });
 db.ref('settings/plans').on('value', snap => {
     plans = CheresServices.normalizePlans(snap.val());
     plansLoaded = true;
@@ -235,7 +240,8 @@ function updateBusinessData() {
         }
         if (servicesLoaded) {
             const prices = CheresServices.active(services).map(s => s.price).filter(n => n > 0);
-            if (prices.length) data.priceRange = `R$ ${Math.min(...prices)} – R$ ${Math.max(...prices)}`;
+            const brl = n => formatMoney(n).replace(',00', '');
+            if (prices.length) data.priceRange = `${brl(Math.min(...prices))} – ${brl(Math.max(...prices))}`;
         }
         el.textContent = JSON.stringify(data);
     } catch (e) {}
@@ -1181,7 +1187,7 @@ function showSection(section) {
 function showHero() {
     const wasHome = !document.getElementById('home').classList.contains('hidden');
     showScreen('home');
-    if (wasHome) window.scrollTo({ top: 0, behavior: 'smooth' });
+    if (wasHome) window.scrollTo({ top: 0, behavior: window.CheresFX && CheresFX.reduced ? 'auto' : 'smooth' });
     else scrollTopNow();
 }
 

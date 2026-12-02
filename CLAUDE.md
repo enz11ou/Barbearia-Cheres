@@ -3,7 +3,20 @@
 Site de agendamento da Barbearia Cheres (barbeiro: André). HTML + JavaScript puro, sem build.
 
 ## Estrutura
-- `barbearia-cheres-main/index.html`: site público (agendar, conta do cliente, remarcar, cancelar).
+- `barbearia-cheres-main/index.html`: site público, página de vendas + telas de agendar e Minha Conta (redesign de 12/2026).
+  - `app.js`: **toda a lógica do site público** (Firebase, agendar, remarcar, cancelar, conta, lista de espera, serviços/planos
+    da página, horários, JSON-LD). Era o script inline do index.html; funções chamadas por `onclick` são globais.
+  - `site.js`: só visual (abertura com a logo, entradas na rolagem, números contando, topo, fotos do hero). Não depende do Firebase.
+    `CheresFX.scan(el)` registra elementos montados depois (o app.js chama após renderizar serviços e planos).
+  - `style.css`: **gerado** pelo Tailwind CLI a partir de `src/site.css` (`npm run build:css` na raiz) e commitado.
+    Depois de mudar classes no index.html, app.js, site.js ou privacidade.html, rodar o build. O `admin.html` segue com o Tailwind do CDN.
+  - Ícones: sprite SVG no topo do `<body>` (Font Awesome Free, CC BY 4.0) usado como `<svg class="ic"><use href="#i-nome"/></svg>`.
+  - Telas: `#home`, `#client-section`, `#profile-section` (`showScreen`). Serviços e planos são seções da home (`goTo('servicos')`).
+  - Animações só com transform/opacity; `prefers-reduced-motion` desliga tudo; a abertura roda 1x por sessão (`sessionStorage.cheresIntro`)
+    e o topo + barra do celular ficam acima dela (o Agendar nunca some). Se o site.js falhar, o `<head>` mostra tudo após 4 s.
+  - Espaços reservados visíveis (classe `ph`/`ph-inline`) marcam material que o André ainda vai mandar: não publicar na main com eles.
+  - `privacidade.html`: aviso de privacidade (link no rodapé e no cadastro). `img/`: logo dourada, fotos WebP, ícones, imagem de
+    compartilhamento 1200×630. `fonts/`: Bebas Neue e Inter hospedadas no site.
 - `barbearia-cheres-main/admin.html`: painel do barbeiro (Hoje, agenda, horários, CRM, gráficos, bloqueios, administradores).
 - `barbearia-cheres-main/attendance.js`: **regra única de atendido/faltou/pendente e valor pago** (`window.CheresAttendance`),
   usada pelo painel (CRM, tela Hoje) e pelo perfil do cliente. Também tem a **fidelidade** (`loyaltyStatus`).
@@ -19,6 +32,7 @@ Site de agendamento da Barbearia Cheres (barbeiro: André). HTML + JavaScript pu
 - `database.rules.json`: regras do Realtime Database (fonte única das regras).
 - `tests/rules.test.mjs`: testes das regras no emulador. `tests/schedule.test.mjs`, `tests/attendance.test.mjs`, `tests/reports.test.mjs`, `tests/services.test.mjs` e `tests/plans.test.mjs`: testes das funções puras.
 - `backups/` (fora do Git): backups do banco antes de mexer em dados existentes.
+- `src/site.css` + `tailwind.config.cjs` (raiz): fonte do `style.css` do site público.
 
 ## Deploy
 - Vercel publica **só a subpasta `barbearia-cheres-main/`** a cada push na `main`. Push na main = produção.
@@ -109,9 +123,15 @@ Site de agendamento da Barbearia Cheres (barbeiro: André). HTML + JavaScript pu
 ## Testes
 - `npm test` na raiz: roda `test:schedule` (só Node) e `test:rules` (sobe o emulador do Database). Precisa de Java 21:
   `JAVA_HOME` = `C:\Program Files\Eclipse Adoptium\jdk-21*` (o Java 8 da máquina não serve).
-- Para as páginas não há build nem lint; checar sintaxe dos `<script>` e testar no navegador.
+- A Vercel não roda build: o único passo de build é local (`npm run build:css`) e o resultado vai no commit.
+- Para as páginas não há lint; `node --check` no app.js/site.js e testar no navegador (360 px e computador).
+- Lighthouse (12/2026, nesta máquina, modo simulado): site novo 63–72 em Desempenho contra 38–43 do antigo; 88 com CPU 4× real.
+  O que mais pesa agora é o Firebase compat (3 scripts) e o iframe de login do Google. Acessibilidade, SEO e boas práticas: 100.
 
 ## Pendências conhecidas
 - Telefone do cliente não é verificado (o dono escolheu confirmar só o e-mail): uma conta nova com o telefone
   de um cliente sem conta enxerga o histórico dele.
+- Serviços não têm duração no banco (os cartões mostram só nome e preço).
+- Planos: a página calcula "compensa a partir do Nº corte" (ilimitado) ou "economize R$ X" (com limite) contra o serviço avulso mais
+  caro que o plano cobre. O botão "Quero este plano" abre o WhatsApp (a assinatura é feita pelo André no painel).
 - Ideias de evolução em `../adnre.txt` (duração dos serviços ocupando mais de um horário, lembretes, fidelidade etc.).
